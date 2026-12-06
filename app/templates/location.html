@@ -1,0 +1,150 @@
+{% extends "app_base.html" %}
+
+{% block title %}Location assistant · SAFEHER-AI{% endblock %}
+
+{% block page_scripts %}
+    <script src="{{ url_for('static', filename='js/location.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="location-page">
+    <section class="page-heading">
+        <p class="eyebrow">LOCATION ASSISTANCE</p>
+        <h1>Location assistant</h1>
+        <p>Request a one-time browser location only when you choose. This page does not track you automatically.</p>
+    </section>
+
+    <div class="location-privacy">
+        <span class="privacy-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="M12 8v4m0 4h.01"></path></svg>
+        </span>
+        <p>Location accuracy is an estimate reported by your device and does not guarantee your exact position. The Location assistant saves coordinates only when you choose to save them. SOS events separately request a one-time location, attach the latest saved location as last-known if a fresh reading is unavailable, and do not track continuously. The selected location is included in the server-side SMS payload; live SMS is disabled by default. Opening a map link shares those coordinates with OpenStreetMap.</p>
+    </div>
+
+    <div class="location-grid">
+        <section class="location-card current-location-card" aria-labelledby="current-location-title">
+            <div class="location-card-heading">
+                <div>
+                    <p class="eyebrow">ONE-TIME REQUEST</p>
+                    <h2 id="current-location-title">Current location</h2>
+                </div>
+                <span class="location-card-icon icon-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+                </span>
+            </div>
+
+            <p class="location-description">Your browser will ask for permission after you press the button below. No ongoing tracking will start.</p>
+            <button id="get-location-button" class="primary-button location-request-button" type="button">
+                Get My Current Location
+            </button>
+            <p id="location-status" class="location-status" role="status" aria-live="polite" data-state="idle">
+                Location has not been requested.
+            </p>
+
+            <div id="current-location-result" class="location-result" hidden>
+                <span class="location-badge current-badge">Current one-time reading</span>
+                <dl class="coordinate-list">
+                    <div><dt>Latitude</dt><dd id="current-latitude"></dd></div>
+                    <div><dt>Longitude</dt><dd id="current-longitude"></dd></div>
+                    <div><dt>Reported accuracy</dt><dd id="current-accuracy"></dd></div>
+                    <div><dt>Obtained at</dt><dd id="current-time"></dd></div>
+                </dl>
+                <a id="current-map-link" class="map-link" href="#" target="_blank" rel="noopener noreferrer">
+                    Open coordinates in OpenStreetMap
+                </a>
+                <form id="save-location-form" action="{{ url_for('web.save_location') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input id="location-latitude-input" type="hidden" name="latitude">
+                    <input id="location-longitude-input" type="hidden" name="longitude">
+                    <input id="location-accuracy-input" type="hidden" name="accuracy_m">
+                    <input id="location-timestamp-input" type="hidden" name="captured_at">
+                    <button id="save-location-button" class="secondary-button" type="submit" disabled>
+                        Save as last-known location
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section class="location-card saved-location-card" aria-labelledby="saved-location-title">
+            <div class="location-card-heading">
+                <div>
+                    <p class="eyebrow">SAVED TO YOUR ACCOUNT</p>
+                    <h2 id="saved-location-title">Last-known location</h2>
+                </div>
+                <span class="location-card-icon icon-violet" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+                </span>
+            </div>
+
+            {% if saved_location and saved_location.latitude is not none %}
+                <span class="location-badge saved-badge">Last-known · not live</span>
+                <dl class="coordinate-list">
+                    <div><dt>Latitude</dt><dd>{{ "%.6f"|format(saved_location.latitude) }}</dd></div>
+                    <div><dt>Longitude</dt><dd>{{ "%.6f"|format(saved_location.longitude) }}</dd></div>
+                    <div><dt>Reported accuracy</dt><dd>{{ "%.1f"|format(saved_location.accuracy_m) }} metres</dd></div>
+                    <div><dt>Captured at</dt><dd>{{ saved_location.captured_at }}</dd></div>
+                </dl>
+                <a class="map-link" target="_blank" rel="noopener noreferrer"
+                   href="https://www.openstreetmap.org/?mlat={{ saved_location.latitude }}&amp;mlon={{ saved_location.longitude }}#map=16/{{ saved_location.latitude }}/{{ saved_location.longitude }}">
+                    Open saved coordinates in OpenStreetMap
+                </a>
+                <form action="{{ url_for('web.clear_location') }}" method="post"
+                      class="clear-location-form"
+                      data-confirm="Clear the saved coordinates? Your manually entered landmark will be kept.">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="text-danger-button" type="submit">Clear saved coordinates</button>
+                </form>
+            {% else %}
+                <div class="location-empty-state">
+                    <p>No last-known coordinates saved.</p>
+                    <span>Use “Get My Current Location” first, then choose to save its reading here.</span>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="location-card landmark-card" aria-labelledby="landmark-title">
+            <div class="location-card-heading">
+                <div>
+                    <p class="eyebrow">OPTIONAL PLACE NOTE</p>
+                    <h2 id="landmark-title">Manual landmark</h2>
+                </div>
+                <span class="location-card-icon icon-green" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><path d="M9 10h6m-3-3v6"></path></svg>
+                </span>
+            </div>
+            {% set has_landmark = saved_location and saved_location.landmark %}
+            {% if not has_landmark %}
+                <p class="location-description">Add a recognizable nearby place, such as “College Main Gate” or “Bus Stand”. This is your note, not a GPS-verified location.</p>
+            {% endif %}
+            <div id="landmark-display" class="landmark-display" {% if not has_landmark %}hidden{% endif %}>
+                <p class="landmark-current">
+                    <span class="location-badge landmark-badge">User-entered · Not GPS verified</span>
+                    <strong>{{ saved_location.landmark if has_landmark else "" }}</strong>
+                </p>
+                <button id="edit-landmark-button" class="secondary-button" type="button"
+                        {% if not has_landmark %}hidden{% endif %}>Edit Landmark</button>
+            </div>
+            <form id="landmark-form" action="{{ url_for('web.save_landmark') }}" method="post"
+                  class="landmark-form"
+                  data-saved-value="{{ saved_location.landmark if has_landmark else '' }}"
+                  {% if has_landmark %}hidden{% endif %}>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="landmark">Landmark or nearby place</label>
+                <textarea id="landmark" name="landmark" rows="2" maxlength="200"
+                          placeholder="For example: College Main Gate">{{ saved_location.landmark if has_landmark else "" }}</textarea>
+                <div class="landmark-form-footer">
+                    <small id="landmark-form-hint">
+                        {% if has_landmark %}Leave blank and save changes to clear this note.{% else %}You can edit or remove this landmark later.{% endif %}
+                    </small>
+                    <div class="landmark-form-actions">
+                        <button id="cancel-landmark-edit" class="secondary-button" type="button" hidden>Cancel</button>
+                        <button id="save-landmark-button" class="primary-button" type="submit">
+                            {% if has_landmark %}Save Changes{% else %}Save Landmark{% endif %}
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

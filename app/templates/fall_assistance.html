@@ -1,0 +1,147 @@
+{% extends "app_base.html" %}
+
+{% block title %}Fall assistance · SAFEHER-AI{% endblock %}
+
+{% block page_scripts %}
+    <script src="{{ url_for('static', filename='js/fall_assistance.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div id="fall-page"
+     class="fall-page"
+     data-confirmation-endpoint="{{ url_for('web.confirm_fall_assistance') }}"
+     data-csrf-token="{{ csrf_token() }}">
+    <section class="page-heading">
+        <p class="eyebrow">FALL AND IMPACT PROTOTYPE</p>
+        <h1>Fall and impact assistance</h1>
+        <p>Use this experimental, on-page motion prototype to explore possible high-impact movement detection. It is not a certified fall detector and cannot reliably determine whether someone has fallen.</p>
+    </section>
+
+    <aside class="fall-prototype-note" aria-label="Prototype limitations">
+        <strong>Prototype only · no emergency event is created</strong>
+        <p>Motion is checked only while this page is open and monitoring is active. Sudden movement can have many causes. Confirmations stay in this browser session: this feature does not send SMS, contact anyone, request location, or call emergency services. It is not a substitute for emergency help.</p>
+    </aside>
+
+    <section class="fall-layout" aria-label="Fall assistance controls">
+        <section class="fall-card" aria-labelledby="fall-controls-title">
+            <div class="voice-card-heading">
+                <div>
+                    <p class="eyebrow">MOTION SENSOR</p>
+                    <h2 id="fall-controls-title">On-page monitoring</h2>
+                </div>
+                <span class="voice-icon icon-teal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 3v6m0 6v6M7 5l10 14M17 5 7 19"></path><circle cx="12" cy="12" r="9"></circle></svg>
+                </span>
+            </div>
+
+            <label class="fall-field" for="fall-impact-threshold">
+                <span>Possible impact threshold</span>
+                <strong><output id="fall-impact-output" for="fall-impact-threshold">20</output> m/s²</strong>
+            </label>
+            <input id="fall-impact-threshold"
+                   class="fall-range"
+                   type="range"
+                   min="12"
+                   max="40"
+                   step="1"
+                   value="20"
+                   aria-describedby="fall-threshold-help">
+            <p id="fall-threshold-help" class="fall-help">Lower settings are more sensitive and may show more false alerts. The threshold is a prototype tuning control, not a medical setting.</p>
+
+            <label class="fall-field fall-countdown-field" for="fall-countdown-setting">
+                <span>Confirmation countdown</span>
+                <span class="fall-number-input">
+                    <input id="fall-countdown-setting" type="number" min="5" max="30" step="1" value="15">
+                    <span>seconds</span>
+                </span>
+            </label>
+            <p class="fall-help">When it ends, the warning is dismissed. No SOS event or notification is sent automatically.</p>
+
+            <div class="fall-controls">
+                <button id="fall-start" class="primary-button" type="button">Start motion monitoring</button>
+                <button id="fall-stop" class="secondary-button" type="button" disabled>Stop monitoring</button>
+            </div>
+            <div class="fall-audio-controls">
+                <button id="fall-audio-toggle" class="secondary-button" type="button" aria-pressed="false">Mute countdown sounds</button>
+                <p id="fall-audio-status" class="fall-help fall-audio-status" role="status" aria-live="polite">Alert sounds may be unavailable if your browser blocks audio playback.</p>
+            </div>
+            <p id="fall-status" class="fall-status" role="status" aria-live="polite" data-state="idle">Idle · motion sensor is off.</p>
+            <p id="fall-sensor-details" class="fall-help">Your browser may ask for motion permission when you start. Keep this page open; monitoring stops when you leave it or switch away.</p>
+
+            <div class="fall-divider" aria-hidden="true"></div>
+            <p class="eyebrow">MANUAL OPTION</p>
+            <h3>Need assistance?</h3>
+            <p class="fall-help">Open a confirmation prompt yourself. This prototype will only show a local confirmation; it will not contact anyone.</p>
+            <button id="fall-manual-assistance" class="fall-manual-button" type="button">Request assistance manually</button>
+        </section>
+
+        <section class="fall-card fall-explainer" aria-labelledby="fall-how-title">
+            <p class="eyebrow">WHAT TO EXPECT</p>
+            <h2 id="fall-how-title">A movement is not a diagnosis</h2>
+            <ol>
+                <li>Start monitoring and grant sensor permission if your browser requests it.</li>
+                <li>A strong motion reading may show a possible-impact warning. It can also be triggered by ordinary activity.</li>
+                <li>Choose <strong>Confirm assistance needed</strong> or <strong>Cancel alert</strong>. If the countdown expires, the warning closes without creating an event.</li>
+            </ol>
+            <p class="fall-help">Browser and device support varies. Some browsers require a secure context (HTTPS or localhost) and a user gesture before motion access is available.</p>
+        </section>
+    </section>
+
+    <section class="fall-history-card" aria-labelledby="fall-history-title">
+        <div>
+            <p class="eyebrow">PRIVATE TO YOUR ACCOUNT</p>
+            <h2 id="fall-history-title">Fall Assistance history</h2>
+            <p class="fall-help">Only explicit confirmations are saved. Sensor readings are never stored.</p>
+        </div>
+        <p id="fall-history-empty" class="fall-history-empty"
+           {% if fall_assistance_history %}hidden{% endif %}>
+            No confirmed Fall Assistance requests yet.
+        </p>
+        <ol id="fall-history-list" class="fall-history-list">
+            {% for record in fall_assistance_history %}
+                <li class="fall-history-record">
+                    <div class="fall-history-record-heading">
+                        <strong>{{ record.trigger_type|title }} confirmation</strong>
+                        <span class="fall-history-local">LOCAL ONLY</span>
+                    </div>
+                    <time datetime="{{ record.created_at_iso }}">{{ record.created_at }} UTC</time>
+                    <p>Confirmation: {{ record.confirmation_status|replace("_", " ")|title }} · Delivery: {{ record.delivery_status|replace("_", " ")|title }}</p>
+                </li>
+            {% endfor %}
+        </ol>
+    </section>
+
+    <div id="fall-toast"
+         class="fall-toast"
+         role="status"
+         aria-live="polite"
+         aria-atomic="true"
+         hidden></div>
+
+    <section id="fall-confirmation"
+             class="fall-confirmation"
+             role="alertdialog"
+             aria-modal="true"
+             aria-labelledby="fall-confirmation-title"
+             aria-describedby="fall-confirmation-copy fall-countdown-copy"
+             hidden>
+        <div class="fall-confirmation-card">
+            <p id="fall-confirmation-source" class="eyebrow">SENSOR-DETECTED POSSIBLE IMPACT</p>
+            <h2 id="fall-confirmation-title">Do you need assistance?</h2>
+            <p id="fall-confirmation-copy">A sudden motion pattern was detected. This may not be a fall. Choose an option below.</p>
+            <p id="fall-countdown-copy" class="fall-countdown" aria-live="polite" aria-atomic="true">
+                Closing in <strong id="fall-countdown">15</strong> seconds · no automatic alert will be sent.
+            </p>
+            <p class="fall-confirmation-boundary">This prompt is local to this page. Confirming will not create an SOS event, send SMS, request location, or contact anyone.</p>
+            <button id="fall-dialog-audio-toggle"
+                    class="fall-dialog-audio-toggle"
+                    type="button"
+                    aria-pressed="false">Mute countdown sounds</button>
+            <div class="fall-confirmation-actions">
+                <button id="fall-confirm" class="fall-confirm-button" type="button">Confirm assistance needed</button>
+                <button id="fall-cancel" class="fall-cancel-button" type="button">Cancel alert</button>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

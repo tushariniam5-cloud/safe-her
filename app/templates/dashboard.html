@@ -1,0 +1,296 @@
+{% extends "app_base.html" %}
+
+{% block title %}Dashboard · SAFEHER-AI{% endblock %}
+
+{% block page_scripts %}
+    <script src="{{ url_for('static', filename='js/sos_location.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/manual_sos.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div id="dashboard"
+     class="dashboard"
+     data-event-endpoint="{{ url_for('api_v1.api_v1_routes.create_emergency_event') }}"
+     data-csrf-token="{{ csrf_token() }}"
+     data-saved-location-status-endpoint="{{ url_for('api_v1.api_v1_routes.saved_location_status') }}">
+    <section class="welcome-row">
+        <div>
+            <p class="eyebrow">YOUR SAFETY SPACE</p>
+            <h1>Welcome, {{ user.full_name.split()[0] }}</h1>
+            <p class="welcome-copy">A clear view of your personal safety tools and account.</p>
+        </div>
+        <div class="availability-note">
+            <span class="availability-dot" aria-hidden="true"></span>
+            <span>Some tools are still in development</span>
+        </div>
+    </section>
+
+    <section class="sos-panel" aria-labelledby="sos-title">
+        <div class="sos-copy">
+            <span class="sos-kicker">MANUAL SOS · TEST MODE</span>
+            <h2 id="sos-title">Manual SOS test event</h2>
+            <p>Manual SOS records a test-mode event. SMS is simulated by default; an SMS request can be submitted only with explicit live-test configuration and valid safeguards. This feature does not contact emergency services.</p>
+        </div>
+        <div class="sos-action">
+            <button id="manual-sos-button"
+                    class="sos-button"
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-controls="manual-sos-dialog"
+                    aria-describedby="sos-status">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3.5v5m0 7v.1M5.64 5.64a9 9 0 1 0 12.72 0 9 9 0 0 0-12.72 0Z"></path>
+                </svg>
+                SOS
+            </button>
+            <span id="sos-status"
+                  class="sos-status"
+                  role="status"
+                  aria-live="polite"
+                  data-state="idle">TEST MODE ONLY</span>
+        </div>
+    </section>
+
+    <section id="manual-sos-notification-results"
+             class="manual-sos-notification-results"
+             aria-live="polite"
+             hidden>
+        <h3>Manual SOS notification results</h3>
+        <p id="manual-sos-event-details"></p>
+        <p id="manual-sos-notification-summary"></p>
+        <p id="manual-sos-location-summary"></p>
+        <ul id="manual-sos-notification-list"></ul>
+    </section>
+
+    <dialog id="manual-sos-dialog"
+            class="manual-sos-dialog"
+            aria-labelledby="manual-sos-title"
+            aria-describedby="manual-sos-description">
+        <div class="manual-sos-dialog-content">
+            <p class="sos-kicker">SAFEHER-AI · TEST MODE</p>
+            <h2 id="manual-sos-title">Manual SOS starts when the countdown ends</h2>
+            <p id="manual-sos-description">
+                If you do not cancel within 15 seconds, a test-mode event is recorded and notification attempts begin for your saved emergency contacts. SMS is simulated by default; live SMS requires explicit test configuration and safeguards for an approved test recipient. A submitted message is not necessarily delivered. Cancel before the countdown ends to stop the request.
+            </p>
+            <p>SOS requests a fresh browser location for up to 3 seconds. If unavailable, the latest saved location is attached as last-known; if neither exists, the event proceeds without coordinates. The location is stored with the event and included in its server-side SMS payload.</p>
+            <p id="manual-sos-countdown"
+               class="manual-sos-countdown"
+               role="timer"
+               aria-live="polite"
+               aria-atomic="true">
+                Automatic test event in <strong id="manual-sos-countdown-remaining">15</strong> seconds
+            </p>
+            <p id="manual-sos-audio-status"
+               class="manual-sos-audio-status"
+               role="status"
+               aria-live="polite">Alert sounds may be unavailable if your browser blocks audio playback.</p>
+            <p id="manual-sos-dialog-status"
+               class="manual-sos-dialog-status"
+               role="status"
+               aria-live="polite"
+               hidden></p>
+            <div class="manual-sos-dialog-actions">
+                <button id="manual-sos-cancel"
+                        class="secondary-button"
+                        type="button"
+                        autofocus>Cancel</button>
+                <button id="manual-sos-confirm"
+                        class="primary-button"
+                        type="button">Send Manual SOS now</button>
+            </div>
+        </div>
+    </dialog>
+
+    <section class="tools-section" aria-labelledby="tools-title">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">SAFETY TOOLKIT</p>
+                <h2 id="tools-title">Your tools</h2>
+                <p class="section-description">Features marked “Coming soon” are not active yet.</p>
+            </div>
+            <span class="section-count">7 active · 1 coming soon</span>
+        </div>
+
+        <div class="feature-grid">
+            <a class="feature-card contacts-feature" href="{{ url_for('web.emergency_contacts') }}">
+                <span class="feature-icon icon-rose" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"></path><circle cx="10" cy="7" r="3"></circle><path d="M17 11a3 3 0 1 0 0-6m3 15v-1.5a3.5 3.5 0 0 0-2.5-3.35"></path></svg>
+                </span>
+                <span class="coming-soon is-ready">Available</span>
+                <h3>Emergency contacts</h3>
+                <p>{{ contact_count }} trusted contact{% if contact_count != 1 %}s{% endif %} saved. Notification handling depends on server configuration and consent.</p>
+                <span class="feature-link">Manage contacts <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="feature-card location-feature" href="{{ url_for('web.location_assistant') }}">
+                <span class="feature-icon icon-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+                </span>
+                <span class="coming-soon is-ready">Available</span>
+                <h3>Location assistant</h3>
+                <p>Request a one-time reading or manage your last-known location.</p>
+                <span class="feature-link">Open location assistant <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="feature-card voice-feature" href="{{ url_for('web.voice_sos') }}">
+                <span class="feature-icon icon-violet" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="5"></rect><path d="M10 8v3a2 2 0 0 0 4 0V8M12 16v2"></path></svg>
+                </span>
+                <span class="coming-soon is-ready">Prototype</span>
+                <h3>Voice SOS</h3>
+                <p>Browser phrase detection with a confirmation step. Notification statuses depend on server configuration.</p>
+                <span class="feature-link">Open Voice SOS <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="feature-card cybersecurity-feature" href="{{ url_for('web.cybersecurity_assistance') }}">
+                <span class="feature-icon icon-amber" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                </span>
+                <span class="coming-soon is-ready">Available</span>
+                <h3>Cybersecurity assistance</h3>
+                <p>Check suspicious messages and URLs with explainable rules. Links are never opened.</p>
+                <span class="feature-link">Analyze a message or URL <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="feature-card fall-feature" href="{{ url_for('web.fall_assistance') }}">
+                <span class="feature-icon icon-teal" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 3v6m0 6v6M7 5l10 14M17 5 7 19"></path><circle cx="12" cy="12" r="9"></circle></svg>
+                </span>
+                <span class="coming-soon is-ready">Prototype</span>
+                <h3>Fall and impact detection</h3>
+                <p>On-page motion sensing with adjustable sensitivity and a confirmation step.</p>
+                <span class="feature-link">Open fall assistance <span aria-hidden="true">→</span></span>
+            </a>
+            <article class="feature-card">
+                <span class="feature-icon icon-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"></path></svg>
+                </span>
+                <span class="coming-soon">Coming soon</span>
+                <h3>Bluetooth wearable</h3>
+                <p>Wearable pairing and connectivity are not available yet.</p>
+            </article>
+            <a class="feature-card" href="{{ url_for('web.guidelines') }}">
+                <span class="feature-icon icon-green" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"></path><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8m-8 4h6"></path></svg>
+                </span>
+                <span class="coming-soon is-ready">Available</span>
+                <h3>Safety guidance</h3>
+                <p>Practical personal, travel, online, and emergency safety steps.</p>
+                <span class="feature-link">Read safety guidelines <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="feature-card profile-feature" href="{{ url_for('web.profile') }}">
+                <span class="feature-icon icon-violet" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+                </span>
+                <span class="coming-soon is-ready">Available</span>
+                <h3>User profile</h3>
+                <p>Update your details, profile picture, and account password.</p>
+                <span class="feature-link">Manage profile <span aria-hidden="true">→</span></span>
+            </a>
+        </div>
+    </section>
+
+    <section class="emergency-history" aria-labelledby="emergency-history-title">
+        <div class="emergency-history-heading">
+            <div>
+                <p class="eyebrow">YOUR ACCOUNT</p>
+                <h2 id="emergency-history-title">Emergency notification history</h2>
+                <p>Events and notification results recorded for your account.</p>
+            </div>
+        </div>
+
+        {% if emergency_history %}
+            <div id="emergency-history-list"
+                 class="emergency-history-list"
+                 aria-live="polite"
+                 aria-relevant="additions text">
+                {% for event in emergency_history %}
+                    <article class="emergency-history-event" data-event-id="{{ event.id }}">
+                        <header class="emergency-history-event-header">
+                            <div>
+                                <h3>
+                                    {% if event.test_mode %}
+                                        Test-mode emergency
+                                    {% else %}
+                                        {{ event.event_type|replace("_", " ")|title }}
+                                    {% endif %}
+                                </h3>
+                                <p>{{ event.created_at }} UTC</p>
+                            </div>
+                            <span class="history-location-status">
+                                {% if event.location_source == "fresh" %}
+                                    Fresh location
+                                {% elif event.location_source == "saved" %}
+                                    Saved last-known location (not live)
+                                {% else %}
+                                    Location unavailable
+                                {% endif %}
+                                {% if event.location_source in ("fresh", "saved") %}
+                                    <small class="history-location-captured">
+                                        {% if event.location_timestamp %}
+                                            Captured at {{ event.location_timestamp }}
+                                        {% else %}
+                                            Capture time unavailable
+                                        {% endif %}
+                                    </small>
+                                {% endif %}
+                            </span>
+                        </header>
+
+                        {% if event.notifications %}
+                            <ul class="history-notification-list">
+                                {% for notification in event.notifications %}
+                                    {% set status = notification.delivery_status %}
+                                    {% if status not in ("simulated", "pending", "in_flight", "submitted", "delivered", "failed", "unknown") %}
+                                        {% set status = "unknown" %}
+                                    {% endif %}
+                                    <li class="history-notification">
+                                        <div class="history-notification-recipient">
+                                            <strong>
+                                                {{ notification.notification_type|title }}
+                                                · {{ notification.masked_recipient_number or "Phone unavailable" }}
+                                            </strong>
+                                            <span>
+                                                Provider:
+                                                {{ notification.provider_name or "not submitted" }}
+                                            </span>
+                                        </div>
+                                        <span class="history-status" data-state="{{ status }}">
+                                            {% if status == "simulated" %}
+                                                SIMULATED — no real SMS was sent
+                                            {% elif status == "pending" %}
+                                                PENDING — processing has not completed
+                                            {% elif status == "in_flight" %}
+                                                IN FLIGHT — a notification attempt is still being processed
+                                            {% elif status == "submitted" %}
+                                                SUBMITTED — provider accepted; delivery is not confirmed
+                                            {% elif status == "delivered" %}
+                                                DELIVERED — confirmed by provider callback
+                                            {% elif status == "failed" %}
+                                                FAILED — application or provider reported failure
+                                            {% else %}
+                                                UNKNOWN — outcome could not be confirmed
+                                            {% endif %}
+                                        </span>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p class="history-no-notifications">
+                                No notification records were created for this event.
+                            </p>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div id="emergency-history-list"
+                 class="emergency-history-list"
+                 aria-live="polite"
+                 aria-relevant="additions text"></div>
+        {% endif %}
+        <p id="emergency-history-empty"
+           class="emergency-history-empty"
+           {% if emergency_history %}hidden{% endif %}>
+            No emergency events yet. Recorded Manual SOS and Voice SOS events
+            will appear here.
+        </p>
+    </section>
+</div>
+{% endblock %}

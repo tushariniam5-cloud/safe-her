@@ -1,0 +1,91 @@
+{% extends "app_base.html" %}
+
+{% block title %}Guidelines · SAFEHER-AI{% endblock %}
+
+{% block content %}
+<div class="guidelines-page">
+    <section class="page-heading">
+        <p class="eyebrow">GUIDELINES AND SAFETY INSTRUCTIONS</p>
+        <h1>Practical steps for your safety</h1>
+        <p>Use these ideas to plan ahead and make informed choices. No app or checklist can guarantee safety.</p>
+    </section>
+
+    <aside class="guidelines-notice" aria-label="Important safety notice">
+        <strong>In immediate danger, contact local emergency services directly.</strong>
+        <p>Do not wait for an app feature. If it is safe, move to a staffed or populated place and tell someone you trust where you are.</p>
+    </aside>
+
+    <div class="guidelines-grid">
+        <section class="guidelines-card" aria-labelledby="everyday-safety-title">
+            <p class="eyebrow">EVERYDAY</p>
+            <h2 id="everyday-safety-title">Personal safety</h2>
+            <ul>
+                <li>Notice exits and staffed areas when you arrive somewhere new.</li>
+                <li>If a situation feels unsafe, move toward other people or a staffed place when you can do so safely.</li>
+                <li>Tell a trusted person your plans when useful. Agree on a check-in time and what to do if they do not hear from you.</li>
+                <li>Keep your phone charged and important contacts easy to reach. Avoid escalating a confrontation.</li>
+            </ul>
+        </section>
+
+        <section class="guidelines-card" aria-labelledby="travel-safety-title">
+            <p class="eyebrow">TRAVEL AND COMMUTING</p>
+            <h2 id="travel-safety-title">Plan your journey</h2>
+            <ul>
+                <li>Plan a route and backup option. Prefer familiar, well-lit routes and staffed transport points when practical.</li>
+                <li>Share your route or arrival time directly with someone you trust, and tell them if plans change.</li>
+                <li>For a booked ride, check the vehicle and driver details against the app before getting in.</li>
+                <li>Keep your phone accessible but secure. If you feel unsafe, go to a staffed public place and ask for help.</li>
+            </ul>
+        </section>
+
+        <section class="guidelines-card" aria-labelledby="online-safety-title">
+            <p class="eyebrow">ONLINE SAFETY</p>
+            <h2 id="online-safety-title">Pause before you share</h2>
+            <ul>
+                <li>Use a different, strong password for each account and turn on multi-factor authentication where available.</li>
+                <li>Do not share passwords, one-time codes, payment PINs, or remote access with someone who contacts you unexpectedly.</li>
+                <li>Verify urgent requests using a known phone number or official website, not the link or number in the message.</li>
+                <li>Limit public sharing of your live location and personal details. Review app permissions and privacy settings.</li>
+                <li>If you suspect a scam, stop replying, keep relevant messages, contact your bank through an official channel if money or account details are involved, and report it to the platform or local cybercrime service.</li>
+            </ul>
+            <p class="guidelines-caution">The Cybersecurity Assistance analyzer uses rules and may miss scams or flag legitimate content. It does not open links and cannot certify that a message or URL is safe.</p>
+        </section>
+
+        <section class="guidelines-card" aria-labelledby="emergency-safety-title">
+            <p class="eyebrow">EMERGENCY</p>
+            <h2 id="emergency-safety-title">Get help directly</h2>
+            <ol>
+                <li>Call your local emergency number. If you are in India, call 112. Say where you are, what is happening, and what help is needed.</li>
+                <li>Follow the call-taker's instructions. If you cannot call, ask a nearby trusted person or staff member to call for you when safe.</li>
+                <li>Contact a trusted person by call or text. Share a clear address or landmark, a safe way to reach you, and whether you need them to stay on the phone.</li>
+                <li>If speaking or staying put is unsafe, move to a safer nearby place only if you can do so without increasing danger.</li>
+            </ol>
+            <p class="guidelines-caution">Emergency numbers and services differ by location. This app does not replace emergency services.</p>
+        </section>
+
+        <section class="guidelines-card guidelines-tools" aria-labelledby="app-tools-title">
+            <p class="eyebrow">SAFEHER-AI FEATURES</p>
+            <h2 id="app-tools-title">How your safety tools support you</h2>
+            <div class="guidelines-tool-list">
+                <article>
+                    <h3>Manual SOS</h3>
+                    <p>Lets users initiate an assistance request and create an emergency event.</p>
+                </article>
+                <article>
+                    <h3>Voice SOS</h3>
+                    <p>Detects configured emergency phrases while voice monitoring is active and presents an assistance confirmation prompt.</p>
+                </article>
+                <article>
+                    <h3>Location Assistance</h3>
+                    <p>Captures the user's current location when available and supports saving the last-known location.</p>
+                </article>
+                <article>
+                    <h3>Fall Assistance</h3>
+                    <p>Monitors supported device motion while monitoring is active and presents a confirmation prompt when a possible fall is detected.</p>
+                </article>
+            </div>
+            <p class="guidelines-caution">Feature operation may depend on device permissions, browser support, and network availability.</p>
+        </section>
+    </div>
+</div>
+{% endblock %}

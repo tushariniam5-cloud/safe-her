@@ -1,0 +1,194 @@
+{% extends "app_base.html" %}
+
+{% block title %}Voice SOS · SAFEHER-AI{% endblock %}
+
+{% block page_scripts %}
+    <script src="{{ url_for('static', filename='js/sos_location.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/voice_sos.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div id="voice-page"
+     class="voice-page"
+     data-event-endpoint="{{ url_for('api_v1.api_v1_routes.create_emergency_event') }}"
+     data-csrf-token="{{ csrf_token() }}"
+     data-saved-location-status-endpoint="{{ url_for('api_v1.api_v1_routes.saved_location_status') }}">
+    <section class="page-heading">
+        <p class="eyebrow">VOICE SOS PROTOTYPE</p>
+        <h1>Voice emergency phrase detection</h1>
+        <p>Use a supported browser to listen for a small set of emergency phrases. This prototype is not a guaranteed detector and must not be your only way to seek help.</p>
+    </section>
+
+    <div class="voice-privacy">
+        <span class="voice-privacy-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path><path d="M9 12l2 2 4-4"></path></svg>
+        </span>
+        <p>Microphone access is requested only after you press <strong>Start Voice Detection</strong>. SAFEHER-AI does not record or upload audio. Browser speech recognition may process audio through a browser or external service; its privacy practices vary by browser and provider.</p>
+    </div>
+
+    <div class="voice-layout">
+        <section class="voice-card voice-controls-card" aria-labelledby="voice-controls-title">
+            <div class="voice-card-heading">
+                <div>
+                    <p class="eyebrow">LANGUAGE AND CONTROLS</p>
+                    <h2 id="voice-controls-title">Choose a language</h2>
+                </div>
+                <span class="voice-icon icon-violet" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="14" rx="5"></rect><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-4 0h8"></path></svg>
+                </span>
+            </div>
+
+            <label class="voice-language-label" for="voice-language">Recognition language</label>
+            <select id="voice-language" class="voice-language-select">
+                <option value="en-IN">English (India)</option>
+                <option value="hi-IN">Hindi (India)</option>
+                <option value="kn-IN">Kannada (India)</option>
+            </select>
+
+            <div class="voice-controls">
+                <button id="start-voice-detection" class="primary-button" type="button">
+                    Start Voice Detection
+                </button>
+                <button id="stop-voice-detection" class="secondary-button" type="button" disabled>
+                    Stop Voice Detection
+                </button>
+            </div>
+            <p id="voice-status" class="voice-status" role="status" aria-live="polite" data-state="idle">
+                Idle · Microphone is off.
+            </p>
+            <p class="voice-instructions">Press Start and grant microphone access when your browser asks. Press Stop or leave this page to stop recognition. Keep the page open while listening.</p>
+            <p id="voice-language-note" class="voice-language-note" aria-live="polite">
+                Browser support and phrase recognition vary by language, device, and connection.
+            </p>
+            <div class="voice-phrase-examples">
+                <strong>Prototype phrase examples</strong>
+                <p>Help, Help me, Save me, Bachao / बचाओ, मदद, मदद करो, ಸಹಾಯ, ಸಹಾಯ ಮಾಡಿ, ಕಾಪಾಡಿ, ಉಳಿಸಿ, ರಕ್ಷಿಸಿ, ಪಾರುಮಾಡಿ.</p>
+            </div>
+        </section>
+
+        <section class="voice-card voice-transcript-card" aria-labelledby="voice-transcript-title">
+            <div class="voice-card-heading">
+                <div>
+                    <p class="eyebrow">LIVE SESSION ONLY</p>
+                    <h2 id="voice-transcript-title">Recognized speech</h2>
+                </div>
+                <span class="voice-transcript-mark" aria-hidden="true">Aa</span>
+            </div>
+            <p id="voice-transcript" class="voice-transcript" aria-live="polite">
+                No speech recognized yet.
+            </p>
+            <p class="voice-transcript-note">Only text returned by your browser's speech recognition is shown. No transcript is saved when you leave this page.</p>
+        </section>
+
+        {#
+          Emergency confirmation modal overlay.
+          Hidden by default; shown by voice_sos.js when a phrase is matched.
+          Displayed as a full-screen overlay so it is prominent on all screen sizes.
+        #}
+        <div id="voice-confirmation"
+             class="voice-confirmation-overlay"
+             role="alertdialog"
+             aria-modal="true"
+             aria-labelledby="voice-confirmation-title"
+             hidden>
+            <div class="voice-confirmation-dialog">
+
+                {# Pulsing alarm bell icon #}
+                <div class="voice-confirmation-alarm-ring" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="voice-alarm-icon">
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+                    </svg>
+                </div>
+
+                {# Primary heading — must be the most prominent text #}
+                <h2 id="voice-confirmation-title" class="voice-emergency-heading">
+                    EMERGENCY ALERT
+                </h2>
+
+                <p class="voice-emergency-subheading">Do you need assistance?</p>
+
+                <p class="voice-emergency-phrase-line">
+                    Phrase recognised: <strong id="voice-matched-transcript"></strong>
+                </p>
+
+                {# Large centred countdown — the focal point of the overlay #}
+                <div class="voice-countdown-block" aria-live="assertive" aria-atomic="true">
+                    <span id="voice-countdown" class="voice-countdown-number">15</span>
+                    <span class="voice-countdown-label">seconds remaining</span>
+                </div>
+
+                {# Audio availability feedback (filled by JS) #}
+                <p id="alarm-status-note" class="voice-alarm-note" aria-live="polite" data-state=""></p>
+
+                {# Action buttons #}
+                <div class="voice-confirmation-actions">
+                    <button id="confirm-assistance" class="voice-confirm-button" type="button">
+                        YES, I NEED ASSISTANCE
+                    </button>
+                    <button id="cancel-assistance" class="voice-cancel-button" type="button">
+                        CANCEL
+                    </button>
+                </div>
+
+                <p class="voice-no-auto-alert-note">
+                    If the timer reaches zero, a test-mode emergency event is recorded. Any notification results are shown after the server responds.
+                </p>
+
+            </div>
+        </div>
+
+        <section id="voice-prototype-event"
+                 class="voice-prototype-event"
+                 aria-labelledby="voice-event-title"
+                 role="status"
+                 hidden>
+            <div class="voice-event-header">
+                <span class="voice-event-icon" aria-hidden="true">✓</span>
+                <div class="voice-event-heading">
+                    <p class="eyebrow">SAFEHER-AI · TEST MODE</p>
+                    <h2 id="voice-event-title">Emergency event</h2>
+                    <p id="voice-event-message">Notification results will be shown after the server responds.</p>
+                    <p id="voice-event-location"></p>
+                </div>
+                <span id="voice-event-status-badge"
+                      class="voice-event-status-badge"
+                      data-state="pending">RECORDING</span>
+            </div>
+
+            <div class="voice-event-metrics" aria-label="Emergency event results">
+                <div class="voice-event-metric">
+                    <span>Emergency contacts processed</span>
+                    <strong id="voice-contacts-processed">—</strong>
+                </div>
+                <div class="voice-event-metric">
+                    <span>Simulated SMS records created</span>
+                    <strong id="voice-simulated-sms-count">—</strong>
+                </div>
+                <div class="voice-event-metric">
+                    <span>Event timestamp (UTC)</span>
+                    <time id="voice-event-timestamp">—</time>
+                </div>
+            </div>
+
+            <div id="voice-notification-results"
+                 class="voice-notification-results"
+                 hidden>
+                <p id="voice-notification-summary"></p>
+                <ul id="voice-notification-list" class="voice-notification-list"></ul>
+            </div>
+            <button id="voice-retry-event"
+                    class="secondary-button"
+                    type="button"
+                    hidden>
+                Retry status check
+            </button>
+        </section>
+    </div>
+
+    <aside class="voice-prototype-note">
+        <strong>Prototype boundaries</strong>
+        <p>Speech recognition is a browser feature, not a trained SAFEHER-AI classifier. Confirmation or countdown expiry records a test-mode emergency event for your signed-in account. A fresh browser location is requested for up to 3 seconds; if unavailable, the latest saved location is marked last-known, or the event proceeds without coordinates. The selected location is stored with the event and included in its server-side SMS payload. Voice transcripts are not stored. SMS is simulated by default; only explicit live-test configuration and valid safeguards can submit an SMS request. Confirmed notification statuses are displayed with the event.</p>
+    </aside>
+</div>
+{% endblock %}

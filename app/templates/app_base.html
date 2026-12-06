@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>{% block title %}SAFEHER-AI{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+    {% block page_scripts %}{% endblock %}
+</head>
+<body class="app-body">
+    <header class="app-header">
+        <a class="brand" href="{{ url_for('web.dashboard') }}" aria-label="SAFEHER-AI dashboard">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span>SAFEHER<span class="brand-accent">-AI</span></span>
+        </a>
+        <nav class="app-nav" aria-label="Main navigation">
+            <a class="app-nav-link {% if request.endpoint == 'web.dashboard' %}is-active{% endif %}"
+               href="{{ url_for('web.dashboard') }}">Overview</a>
+            <a class="app-nav-link {% if request.endpoint == 'web.guidelines' %}is-active{% endif %}"
+               href="{{ url_for('web.guidelines') }}">Guidelines</a>
+            <a class="app-nav-link {% if request.endpoint in ('web.emergency_contacts', 'web.edit_contact') %}is-active{% endif %}"
+               href="{{ url_for('web.emergency_contacts') }}">Emergency contacts</a>
+            <a class="app-nav-link {% if request.endpoint == 'web.location_assistant' %}is-active{% endif %}"
+               href="{{ url_for('web.location_assistant') }}">Location assistant</a>
+            <a class="app-nav-link {% if request.endpoint == 'web.voice_sos' %}is-active{% endif %}"
+               href="{{ url_for('web.voice_sos') }}">Voice SOS</a>
+            <a class="app-nav-link {% if request.endpoint == 'web.fall_assistance' %}is-active{% endif %}"
+               href="{{ url_for('web.fall_assistance') }}">Fall assistance</a>
+            <a class="app-nav-link {% if request.endpoint == 'web.profile' %}is-active{% endif %}"
+               href="{{ url_for('web.profile') }}">My profile</a>
+        </nav>
+        <div class="account-menu">
+            <a class="account-link" href="{{ url_for('web.profile') }}">
+                {% if user.profile_picture %}
+                    <img class="header-avatar" src="{{ url_for('web.profile_picture') }}"
+                         alt="" width="36" height="36">
+                {% else %}
+                    <span class="header-avatar avatar-initial" aria-hidden="true">{{ user.full_name[:1]|upper }}</span>
+                {% endif %}
+                <span class="account-name">{{ user.full_name }}</span>
+            </a>
+            <form action="{{ url_for('web.logout') }}" method="post" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="logout-button" type="submit">Log out</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="app-main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="app-flashes" aria-live="polite">
+                    {% for category, message in messages %}
+                        <p class="app-flash app-flash-{{ category }}" role="status">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="app-footer">SAFEHER-AI · Your safety tools, thoughtfully brought together.</footer>
+</body>
+</html>

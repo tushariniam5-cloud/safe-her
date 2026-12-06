@@ -1,0 +1,101 @@
+{% extends "app_base.html" %}
+
+{% block title %}My profile · SAFEHER-AI{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+    <section class="page-heading">
+        <p class="eyebrow">ACCOUNT SETTINGS</p>
+        <h1>My profile</h1>
+        <p>Manage the details associated with your SAFEHER-AI account.</p>
+    </section>
+
+    <div class="profile-layout">
+        <section class="settings-card" aria-labelledby="profile-details-title">
+            <div class="settings-heading">
+                <div>
+                    <h2 id="profile-details-title">Profile details</h2>
+                    <p>Your profile is private to your signed-in account.</p>
+                </div>
+            </div>
+            <form action="{{ url_for('web.profile') }}" method="post" enctype="multipart/form-data"
+                  class="settings-form" id="profile-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="picture-editor">
+                    {% if user.profile_picture %}
+                        <img class="profile-avatar" src="{{ url_for('web.profile_picture') }}"
+                             alt="Your profile picture" data-profile-preview>
+                    {% else %}
+                        <span class="profile-avatar avatar-initial profile-avatar-initial"
+                              aria-label="No profile picture" data-profile-initial>{{ user.full_name[:1]|upper }}</span>
+                        <img class="profile-avatar preview-avatar" alt="Profile picture preview"
+                             data-profile-preview hidden>
+                    {% endif %}
+                    <div class="picture-control">
+                        <label class="file-button" for="profile_picture">Change picture</label>
+                        <input id="profile_picture" name="profile_picture" type="file"
+                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                               data-profile-picture>
+                        <small>JPEG, PNG, or WebP. Maximum file size: 3 MB.</small>
+                    </div>
+                </div>
+                <div class="profile-fields">
+                    <div class="form-field">
+                        <label for="full_name">Full name</label>
+                        <input id="full_name" name="full_name" type="text" autocomplete="name"
+                               value="{{ user.full_name }}" required minlength="1" maxlength="100">
+                    </div>
+                    <div class="form-field">
+                        <label for="email">Email address</label>
+                        <input id="email" type="email" value="{{ user.email }}" readonly aria-describedby="email-note">
+                        <small id="email-note">Email address changes are not available yet.</small>
+                    </div>
+                    <div class="form-field">
+                        <label for="phone_number">Phone number <span class="optional">(optional)</span></label>
+                        <input id="phone_number" name="phone_number" type="tel" autocomplete="tel"
+                               value="{{ user.phone_number }}" maxlength="20" placeholder="+1 555 123 4567">
+                    </div>
+                    <div class="form-field">
+                        <label for="city">City or region <span class="optional">(optional)</span></label>
+                        <input id="city" name="city" type="text" autocomplete="address-level2"
+                               value="{{ user.city }}" maxlength="100" placeholder="City or region">
+                    </div>
+                </div>
+                <button class="primary-button" type="submit">Save profile</button>
+            </form>
+        </section>
+
+        <section class="settings-card password-card" aria-labelledby="password-title">
+            <div class="settings-heading">
+                <div>
+                    <h2 id="password-title">Change password</h2>
+                    <p>Confirm your current password before choosing a new one.</p>
+                </div>
+                <span class="settings-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"></path></svg>
+                </span>
+            </div>
+            <form action="{{ url_for('web.profile_password') }}" method="post" class="settings-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-field">
+                    <label for="current_password">Current password</label>
+                    <input id="current_password" name="current_password" type="password"
+                           autocomplete="current-password" required maxlength="128">
+                </div>
+                <div class="form-field">
+                    <label for="new_password">New password</label>
+                    <input id="new_password" name="new_password" type="password"
+                           autocomplete="new-password" required minlength="8" maxlength="128">
+                    <small>Use 8 to 128 characters.</small>
+                </div>
+                <div class="form-field">
+                    <label for="confirm_password">Confirm new password</label>
+                    <input id="confirm_password" name="confirm_password" type="password"
+                           autocomplete="new-password" required minlength="8" maxlength="128">
+                </div>
+                <button class="secondary-button" type="submit">Update password</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

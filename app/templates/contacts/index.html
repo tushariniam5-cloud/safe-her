@@ -1,0 +1,112 @@
+{% extends "app_base.html" %}
+
+{% block title %}Emergency contacts · SAFEHER-AI{% endblock %}
+
+{% block content %}
+<div class="contacts-page">
+    <section class="page-heading contacts-heading">
+        <p class="eyebrow">TRUSTED PEOPLE</p>
+        <h1>Emergency contacts</h1>
+        <p>Keep important contact details together in your private account. SMS is simulated by default. An SOS event can submit an SMS request only with explicit live-test configuration and valid contact consent, recipient approval, and rate limits. SAFEHER-AI does not contact emergency services.</p>
+    </section>
+
+    <div class="contacts-layout">
+        <section class="settings-card add-contact-card" aria-labelledby="add-contact-title">
+            <div class="settings-heading">
+                <div>
+                    <h2 id="add-contact-title">Add a contact</h2>
+                    <p>Add someone you trust.</p>
+                </div>
+                <span class="settings-icon contacts-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"></path><circle cx="10" cy="7" r="3"></circle><path d="M19 8v6m-3-3h6"></path></svg>
+                </span>
+            </div>
+            <form action="{{ url_for('web.emergency_contacts') }}" method="post" class="settings-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-field">
+                    <label for="full_name">Full name</label>
+                    <input id="full_name" name="full_name" type="text"
+                           value="{{ form_data.get('full_name', '') }}" required maxlength="100">
+                </div>
+                <div class="form-field">
+                    <label for="phone_number">Phone number</label>
+                    <input id="phone_number" name="phone_number" type="tel"
+                           value="{{ form_data.get('phone_number', '') }}"
+                           autocomplete="tel" placeholder="+1 650 253 0000" required maxlength="64">
+                    <small>Include the + country calling code. Common spaces, parentheses, and hyphens are accepted.</small>
+                </div>
+                <div class="form-field">
+                    <label for="relationship">Relationship</label>
+                    <select id="relationship" name="relationship" required>
+                        <option value="">Choose a relationship</option>
+                        {% for relationship in ("Parent", "Sibling", "Friend", "Guardian", "Other") %}
+                            <option value="{{ relationship }}"
+                                {% if form_data.get('relationship')|lower == relationship|lower %}selected{% endif %}>
+                                {{ relationship }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label>
+                        <input type="checkbox" name="sms_consent"
+                               {% if form_data.get('sms_consent') %}checked{% endif %}>
+                        I confirm this person has consented to receive emergency SMS notifications.
+                    </label>
+                    <small>Consent is required before live SMS can be sent to this saved contact number.</small>
+                </div>
+                <button class="primary-button" type="submit">Add emergency contact</button>
+            </form>
+        </section>
+
+        <section class="contact-list-section" aria-labelledby="saved-contacts-title">
+            <div class="contact-list-heading">
+                <div>
+                    <p class="eyebrow">YOUR LIST</p>
+                    <h2 id="saved-contacts-title">Saved contacts</h2>
+                </div>
+                <span class="contact-count">{{ contacts|length }}</span>
+            </div>
+
+            {% if contacts %}
+                <div class="contact-list">
+                    {% for contact in contacts %}
+                        <article class="contact-card">
+                            <div class="contact-card-main">
+                                <span class="contact-avatar" aria-hidden="true">{{ contact.full_name[:1]|upper }}</span>
+                                <div class="contact-details">
+                                    <h3>{{ contact.full_name }}</h3>
+                                    <span class="contact-phone">•••• {{ contact.phone_number[-4:] }}</span>
+                                    <span class="relationship-tag">{{ contact.relationship }}</span>
+                                    {% if contact.sms_consent %}
+                                        <span class="relationship-tag">SMS consent recorded</span>
+                                    {% else %}
+                                        <span class="relationship-tag">SMS consent required</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="contact-actions">
+                                <a class="contact-edit-link"
+                                   href="{{ url_for('web.edit_contact', contact_id=contact.id) }}">Edit</a>
+                                <form action="{{ url_for('web.delete_contact', contact_id=contact.id) }}"
+                                      method="post" data-confirm="Delete this emergency contact? This cannot be undone.">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="contact-delete-button" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="contacts-empty-state">
+                    <span class="empty-contact-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"></path><circle cx="10" cy="7" r="3"></circle><path d="M19 8v6m-3-3h6"></path></svg>
+                    </span>
+                    <h3>No emergency contacts yet</h3>
+                    <p>Add a trusted person using the form. You can update or remove their details at any time.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

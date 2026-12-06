@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fc">
+    <title>{% block title %}SAFEHER-AI{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+    <script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('web.login') }}" aria-label="SAFEHER-AI home">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span>SAFEHER<span class="brand-accent">-AI</span></span>
+        </a>
+        <nav class="site-nav" aria-label="Account">
+            {% if session.get("user_id") %}
+                <span class="signed-in-label">Signed in</span>
+                <form action="{{ url_for('web.logout') }}" method="post" class="nav-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="nav-link" type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a class="nav-link" href="{{ url_for('web.login') }}">Log in</a>
+                <a class="nav-cta" href="{{ url_for('web.register') }}">Create account</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="page-shell">
+        <section class="auth-card" aria-labelledby="page-title">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-list" aria-live="polite">
+                        {% for category, message in messages %}
+                            <p class="flash flash-{{ category }}" role="status">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </section>
+        <p class="page-note">A thoughtful first step toward feeling more prepared.</p>
+    </main>
+</body>
+</html>

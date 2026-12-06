@@ -1,0 +1,185 @@
+{% extends "app_base.html" %}
+
+{% block title %}Cybersecurity assistance · SAFEHER-AI{% endblock %}
+
+{% block content %}
+<div class="cyber-page">
+    <section class="page-heading" aria-labelledby="cyber-title">
+        <p class="eyebrow">PERSONAL SAFETY TOOLKIT</p>
+        <h1 id="cyber-title">Cybersecurity assistance</h1>
+        <p>Check messages and URLs for common social-engineering warning signs.</p>
+    </section>
+
+    <aside class="cyber-privacy-note" role="note">
+        <strong>Private, explainable checks.</strong>
+        Submitted text is processed for this response and is not saved by this feature.
+        URL analysis uses local patterns only; submitted URLs are never opened or fetched.
+        These rule-based checks are not AI and cannot guarantee that content is safe.
+    </aside>
+
+    {% if form_error %}
+        <p class="cyber-form-error" role="alert">{{ form_error }}</p>
+    {% endif %}
+
+    <div class="cyber-analysis-grid">
+        <section class="cyber-card" aria-labelledby="message-analysis-title">
+            <div class="cyber-card-heading">
+                <span class="feature-icon icon-rose" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 5h16v12H8l-4 3V5Z"></path><path d="M8 9h8m-8 4h5"></path></svg>
+                </span>
+                <div>
+                    <h2 id="message-analysis-title">Suspicious message analyzer</h2>
+                    <p>Review an SMS, email, or chat message for common warning signs.</p>
+                </div>
+            </div>
+
+            <form action="{{ url_for('web.cybersecurity_assistance') }}"
+                  method="post"
+                  class="cyber-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="analysis_type" value="message">
+                <div class="form-field cyber-field">
+                    <label for="message_text">Message text</label>
+                    <textarea id="message_text"
+                              name="message_text"
+                              rows="8"
+                              maxlength="{{ max_message_length }}"
+                              required
+                              aria-describedby="message-limit">{{ message_text }}</textarea>
+                    <small id="message-limit">Do not include information you do not want processed. Maximum {{ max_message_length }} characters.</small>
+                </div>
+                <button class="primary-button" type="submit">Analyze message</button>
+            </form>
+
+            {% if message_result %}
+                <section class="cyber-result"
+                         aria-labelledby="message-result-title"
+                         aria-live="polite">
+                    <div class="cyber-result-heading">
+                        <h3 id="message-result-title">Analysis result</h3>
+                        <span class="cyber-risk" data-risk="{{ message_result.risk_level|lower }}">
+                            {{ message_result.risk_level }} risk
+                        </span>
+                    </div>
+                    {% if message_result.findings %}
+                        <h4>Warning signs found</h4>
+                        <ul class="cyber-findings">
+                            {% for finding in message_result.findings %}
+                                <li>
+                                    <strong>{{ finding.title }}</strong>
+                                    <p>{{ finding.detail }}</p>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="cyber-no-findings">No listed warning signs were detected.</p>
+                    {% endif %}
+                    <h4>What you can do</h4>
+                    <ul class="cyber-guidance">
+                        {% for item in message_result.guidance %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                    <p class="cyber-disclaimer">{{ message_result.disclaimer }}</p>
+                </section>
+            {% endif %}
+        </section>
+
+        <section class="cyber-card" aria-labelledby="url-analysis-title">
+            <div class="cyber-card-heading">
+                <span class="feature-icon icon-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.07 0l2-2A5 5 0 0 0 12 3.93l-1.15 1.15"></path><path d="M14 11a5 5 0 0 0-7.07 0l-2 2A5 5 0 0 0 12 20.07l1.15-1.15"></path></svg>
+                </span>
+                <div>
+                    <h2 id="url-analysis-title">URL safety analyzer</h2>
+                    <p>Inspect a URL as text. It will not be visited, opened, or fetched.</p>
+                </div>
+            </div>
+
+            <form action="{{ url_for('web.cybersecurity_assistance') }}"
+                  method="post"
+                  class="cyber-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="analysis_type" value="url">
+                <div class="form-field cyber-field">
+                    <label for="url_text">URL</label>
+                    <input id="url_text"
+                           name="url_text"
+                           type="text"
+                           inputmode="url"
+                           autocomplete="url"
+                           maxlength="{{ max_url_length }}"
+                           required
+                           aria-describedby="url-limit"
+                           value="{{ url_text }}">
+                    <small id="url-limit">A domain with or without https:// is accepted. Maximum {{ max_url_length }} characters.</small>
+                </div>
+                <button class="primary-button" type="submit">Analyze URL</button>
+            </form>
+
+            {% if url_result %}
+                <section class="cyber-result"
+                         aria-labelledby="url-result-title"
+                         aria-live="polite">
+                    <div class="cyber-result-heading">
+                        <h3 id="url-result-title">Analysis result</h3>
+                        <span class="cyber-risk" data-risk="{{ url_result.risk_level|lower }}">
+                            {{ url_result.risk_level }} risk
+                        </span>
+                    </div>
+                    {% if url_result.findings %}
+                        <h4>Warning signs found</h4>
+                        <ul class="cyber-findings">
+                            {% for finding in url_result.findings %}
+                                <li>
+                                    <strong>{{ finding.title }}</strong>
+                                    <p>{{ finding.detail }}</p>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="cyber-no-findings">No listed suspicious patterns were detected.</p>
+                    {% endif %}
+                    <h4>What you can do</h4>
+                    <ul class="cyber-guidance">
+                        {% for item in url_result.guidance %}
+                            <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                    <p class="cyber-disclaimer">{{ url_result.disclaimer }}</p>
+                </section>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="cyber-tips" aria-labelledby="cyber-tips-title">
+        <div class="cyber-tips-heading">
+            <p class="eyebrow">EVERYDAY DIGITAL SAFETY</p>
+            <h2 id="cyber-tips-title">Quick safety tips</h2>
+            <p>Simple checks can help you pause before responding to an unexpected request.</p>
+        </div>
+        <div class="cyber-tip-grid">
+            <article class="cyber-tip">
+                <h3>Spot phishing</h3>
+                <p>Be cautious of unexpected links, attachments, login alerts, or requests to “verify” an account. Visit a service through its official app or a saved address instead.</p>
+            </article>
+            <article class="cyber-tip">
+                <h3>Protect OTPs and passwords</h3>
+                <p>Never share a one-time code, password, or PIN with someone who contacts you. Enter a code only in the app or website where you started the sign-in.</p>
+            </article>
+            <article class="cyber-tip">
+                <h3>Verify who is contacting you</h3>
+                <p>Scammers can imitate banks, delivery companies, support staff, or government offices. Hang up or pause, then contact the organization using a trusted number.</p>
+            </article>
+            <article class="cyber-tip">
+                <h3>Pause on unusual payments</h3>
+                <p>Urgent requests for gift cards, cryptocurrency, wire transfers, or secrecy are warning signs. Confirm the request with the person or organization through another channel.</p>
+            </article>
+            <article class="cyber-tip">
+                <h3>Secure your accounts</h3>
+                <p>Use a different, strong password for each account, turn on multi-factor authentication, and update your device and apps.</p>
+            </article>
+        </div>
+    </section>
+</div>
+{% endblock %}

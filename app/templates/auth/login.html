@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Log in · SAFEHER-AI{% endblock %}
+
+{% block content %}
+<div class="card-heading">
+    <span class="eyebrow">WELCOME BACK</span>
+    <h1 id="page-title">Log in</h1>
+    <p class="intro">Enter your account details to continue.</p>
+</div>
+
+<form method="post" action="{{ url_for('web.login') }}" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-field">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email"
+               value="{{ email|default('') }}" required maxlength="254">
+    </div>
+    <div class="form-field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+               required maxlength="128">
+    </div>
+    <button class="primary-button" type="submit">Log in</button>
+</form>
+
+<p class="form-footer">New to SAFEHER-AI? <a href="{{ url_for('web.register') }}">Create an account</a></p>
+{% endblock %}

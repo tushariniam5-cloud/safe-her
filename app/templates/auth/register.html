@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Create account · SAFEHER-AI{% endblock %}
+
+{% block content %}
+<div class="card-heading">
+    <span class="eyebrow">GET STARTED</span>
+    <h1 id="page-title">Create your account</h1>
+    <p class="intro">Set up your SAFEHER-AI account to get started.</p>
+</div>
+
+<form method="post" action="{{ url_for('web.register') }}" class="auth-form" id="register-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-field">
+        <label for="full_name">Full name</label>
+        <input id="full_name" name="full_name" type="text" autocomplete="name"
+               value="{{ full_name|default('') }}" required minlength="1" maxlength="100">
+    </div>
+    <div class="form-field">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email"
+               value="{{ email|default('') }}" required maxlength="254">
+    </div>
+    <div class="form-field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password"
+               required minlength="8" maxlength="128" aria-describedby="password-help">
+        <small id="password-help" class="field-help">Use 8 to 128 characters.</small>
+    </div>
+    <div class="form-field">
+        <label for="confirm_password">Confirm password</label>
+        <input id="confirm_password" name="confirm_password" type="password"
+               autocomplete="new-password" required minlength="8" maxlength="128">
+    </div>
+    <button class="primary-button" type="submit">Create account</button>
+</form>
+
+<p class="form-footer">Already have an account? <a href="{{ url_for('web.login') }}">Log in</a></p>
+{% endblock %}

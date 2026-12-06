@@ -1,0 +1,62 @@
+{% extends "app_base.html" %}
+
+{% block title %}Edit contact · SAFEHER-AI{% endblock %}
+
+{% block content %}
+<div class="contacts-page edit-contact-page">
+    <section class="page-heading contacts-heading">
+        <p class="eyebrow">TRUSTED PEOPLE</p>
+        <h1>Edit emergency contact</h1>
+        <p>Update the details for this contact.</p>
+    </section>
+
+    <section class="settings-card edit-contact-card" aria-labelledby="edit-contact-title">
+        <div class="settings-heading">
+            <div>
+                <h2 id="edit-contact-title">{{ contact.full_name }}</h2>
+                <p>Changes are private to your account.</p>
+            </div>
+        </div>
+        <form action="{{ url_for('web.edit_contact', contact_id=contact.id) }}" method="post" class="settings-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-field">
+                <label for="full_name">Full name</label>
+                <input id="full_name" name="full_name" type="text"
+                       value="{{ contact.full_name }}" required maxlength="100">
+            </div>
+            <div class="form-field">
+                          <label for="phone_number">Replace phone number <span class="optional">(optional)</span></label>
+                <input id="phone_number" name="phone_number" type="tel"
+                              value="" autocomplete="tel"
+                              placeholder="+1 650 253 0000" maxlength="64">
+                     <small>Saved number ends in {{ contact.phone_number[-4:] }}. Leave blank to keep it; changing it resets consent and verification. Include the + country calling code when replacing it.</small>
+            </div>
+            <div class="form-field">
+                <label for="relationship">Relationship</label>
+                <select id="relationship" name="relationship" required>
+                    <option value="">Choose a relationship</option>
+                    {% for relationship in ("Parent", "Sibling", "Friend", "Guardian", "Other") %}
+                        <option value="{{ relationship }}"
+                            {% if contact.relationship|lower == relationship|lower %}selected{% endif %}>
+                            {{ relationship }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-field">
+                <label>
+                    <input type="checkbox" name="sms_consent"
+                           {% if contact.sms_consent %}checked{% endif %}>
+                    I confirm this person has consented to receive emergency SMS notifications.
+                </label>
+                <small>Consent is required before live SMS can be sent. Changing the number resets SMS consent.</small>
+            </div>
+            <div class="edit-contact-actions">
+                <button class="primary-button" type="submit">Save changes</button>
+                <a class="secondary-button contact-cancel-link"
+                   href="{{ url_for('web.emergency_contacts') }}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
